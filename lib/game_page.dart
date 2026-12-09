@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'game_painter.dart';
 import 'game_state.dart';
 import 'sensor_controller.dart';
@@ -29,6 +30,7 @@ class _GamePageState extends State<GamePage>
     SharedPreferences.getInstance().then((p) => game.best = p.getInt('best') ?? 0);
     sensors.start(widget.mode);
     _ticker = createTicker(_onTick)..start();
+    WakelockPlus.enable(); // la pantalla no se apaga mientras se juega
   }
 
   void _onTick(Duration now) {
@@ -65,7 +67,9 @@ class _GamePageState extends State<GamePage>
   }
 
   void _onButton() {
-    if (game.gameOver || !game.started) {
+    if (game.levelUpPending) {
+      game.startNextLevel();
+    } else if (game.gameOver || !game.started) {
       _saved = false;
       game.start();
     } else {
@@ -80,6 +84,7 @@ class _GamePageState extends State<GamePage>
 
   @override
   void dispose() {
+    WakelockPlus.disable();
     WidgetsBinding.instance.removeObserver(this);
     _ticker.dispose();
     sensors.dispose();
@@ -92,15 +97,9 @@ class _GamePageState extends State<GamePage>
     return Scaffold(
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onPanStart: (d) {
-          _touchX = d.localPosition.dx;
-        },
-        onPanUpdate: (d) {
-          _touchX = d.localPosition.dx;
-        },
-        onPanEnd: (_) {
-          _touchX = null;
-        },
+        onPanStart: (d) => _touchX = d.localPosition.dx,
+        onPanUpdate: (d) => _touchX = d.localPosition.dx,
+        onPanEnd: (_) => _touchX = null,
         child: Stack(
           children: [
             Positioned.fill(
@@ -129,6 +128,8 @@ class _GamePageState extends State<GamePage>
     final String title;
     if (game.gameOver) {
       title = game.victory ? '¡Victoria!' : 'Game Over';
+    } else if (game.levelUpPending) {
+      title = '¡Nivel ${game.level}!';
     } else {
       title = game.started ? 'Pausa' : 'Sensor Runner';
     }
@@ -151,6 +152,12 @@ class _GamePageState extends State<GamePage>
                 Text('Mejor: ${game.best}'),
                 Text('Monedas: ${game.coins}  ·  Nivel: ${game.level}'),
                 const SizedBox(height: 12),
+              ] else if (game.levelUpPending) ...[
+                const Text(
+                  'Subes de nivel.\nLa velocidad aumenta y habrá más rocas.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
               ] else
                 const Text(
                   'Inclina, gira o arrastra para mover la bola.\n'
@@ -160,7 +167,11 @@ class _GamePageState extends State<GamePage>
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: _onButton,
-                child: Text(game.gameOver || !game.started ? 'Jugar' : 'Continuar'),
+                child: Text(
+                  game.levelUpPending
+                      ? 'Comenzar nivel ${game.level}'
+                      : (game.gameOver || !game.started ? 'Jugar' : 'Continuar'),
+                ),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(context),
