@@ -2,8 +2,8 @@
 
 Juego de reflejos para Android desarrollado con **Flutter** y **Dart**, en el que el jugador controla una bola usando los sensores del teléfono. El objetivo es recoger monedas, evitar rocas y avanzar de nivel sin perder todas las vidas.
 
-- 🎬 **Video demostrativo:** [Ver demo en YouTube](https://youtube.com/shorts/m0atoR9Uf5M)
-- 📦 **APK lista para probar:** [Descargar Sensor_runner](https://epnecuador-my.sharepoint.com/:f:/r/personal/ariel_arias01_epn_edu_ec/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fariel%5Farias01%5Fepn%5Fedu%5Fec%2FDocuments%2FSensor%5Frunner&share=cgpcneyxLyIASLQ53nkUm%2D%2DwEgUDYrP0d8naH1e9UhzwlceW6A)
+-  **Video demostrativo:** [Ver demo en YouTube](https://youtube.com/shorts/m0atoR9Uf5M)
+-  **APK lista para probar:** [Descargar Sensor_runner](https://epnecuador-my.sharepoint.com/:f:/r/personal/ariel_arias01_epn_edu_ec/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fariel%5Farias01%5Fepn%5Fedu%5Fec%2FDocuments%2FSensor%5Frunner&share=cgpcneyxLyIASLQ53nkUm%2D%2DwEgUDYrP0d8naH1e9UhzwlceW6A)
 
 ---
 
@@ -194,8 +194,6 @@ Si Gradle muestra errores de versión, revisa estos archivos:
 ---
 
 ## Capturas de pantalla
-
->  **Video demostrativo:** [Ver juego en funcionamiento en YouTube](https://youtube.com/shorts/m0atoR9Uf5M)
 
 <div align="center">
 
