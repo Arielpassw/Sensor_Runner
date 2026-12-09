@@ -23,8 +23,8 @@ class Falling {
 
 class GameState extends ChangeNotifier {
   static const double playerR = 18;
-  static const int winCoins = 60; // condición de victoria
-  static const int startLives = 3; // condición de derrota: llegar a 0
+  static const int winCoins = 60;   // condición de victoria
+  static const int startLives = 3;  // condición de derrota: llegar a 0
 
   final _rnd = Random();
 
@@ -36,6 +36,9 @@ class GameState extends ChangeNotifier {
   int coins = 0, lives = startLives, best = 0;
   double elapsed = 0, _spawnTimer = 0, shieldLeft = 0, flash = 0;
   bool started = false, playing = false, gameOver = false, victory = false;
+
+  int _shownLevel = 1;          // último nivel que el jugador ya vio
+  bool levelUpPending = false;  // true mientras se muestra la pantalla de nivel nuevo
 
   // Puntuación: monedas valen 10 y sobrevivir da 2 puntos por segundo
   int get score => coins * 10 + (elapsed * 2).floor();
@@ -64,6 +67,17 @@ class GameState extends ChangeNotifier {
     playing = true;
     gameOver = false;
     victory = false;
+    levelUpPending = false;
+    _shownLevel = 1;
+    notifyListeners();
+  }
+
+  /// Se llama al pulsar "Comenzar nivel X" en la pantalla de nivel nuevo.
+  void startNextLevel() {
+    items.clear();
+    _spawnTimer = 0;
+    levelUpPending = false;
+    playing = true;
     notifyListeners();
   }
 
@@ -75,7 +89,7 @@ class GameState extends ChangeNotifier {
   }
 
   void resume() {
-    if (started && !gameOver) {
+    if (started && !gameOver && !levelUpPending) {
       playing = true;
       notifyListeners();
     }
@@ -127,10 +141,15 @@ class GameState extends ChangeNotifier {
       if (sqrt(dx * dx + dy * dy) < it.r + playerR) {
         it.done = true;
         _collide(it);
-        if (gameOver) break;
+        if (gameOver || levelUpPending) break;
       }
     }
-    items.removeWhere((it) => it.done || it.y > height + 40);
+
+    if (levelUpPending) {
+      items.clear();
+    } else {
+      items.removeWhere((it) => it.done || it.y > height + 40);
+    }
 
     notifyListeners();
   }
@@ -160,7 +179,16 @@ class GameState extends ChangeNotifier {
     if (it.type == ItemType.coin) {
       coins++;
       HapticFeedback.selectionClick();
-      if (coins >= winCoins) _finish(true);
+      if (coins >= winCoins) {
+        _finish(true);
+        return;
+      }
+      if (level > _shownLevel) {
+        _shownLevel = level;
+        levelUpPending = true;
+        playing = false; // pausa hasta que el jugador pulse el botón
+        HapticFeedback.mediumImpact();
+      }
     } else if (it.type == ItemType.shield) {
       shieldLeft = 5;
       HapticFeedback.lightImpact();
@@ -180,6 +208,7 @@ class GameState extends ChangeNotifier {
     playing = false;
     gameOver = true;
     victory = won;
+    levelUpPending = false;
     if (score > best) best = score;
   }
 }

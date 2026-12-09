@@ -1,6 +1,6 @@
 name: sesor_runner
 description: "Sensor Runner: juego de reflejos controlado por sensores."
-publish_to: "none"
+publish_to: 'none'
 version: 0.1.0+1
 
 environment:
@@ -11,6 +11,7 @@ dependencies:
     sdk: flutter
   sensors_plus: ^6.1.0
   shared_preferences: ^2.3.2
+  wakelock_plus: ^1.2.8
 
 dev_dependencies:
   flutter_test:
