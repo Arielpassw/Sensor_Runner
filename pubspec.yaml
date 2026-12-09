@@ -1,6 +1,6 @@
 name: sesor_runner
-description: "A new Flutter project."
-publish_to: 'none'
+description: "Sensor Runner: juego de reflejos controlado por sensores."
+publish_to: "none"
 version: 0.1.0+1
 
 environment:
@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  sensors_plus: ^6.1.0
+  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_test:
